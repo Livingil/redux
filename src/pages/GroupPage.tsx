@@ -1,31 +1,39 @@
-import React, {memo, useEffect, useState} from 'react';
-import {CommonPageProps} from './types';
-import {Col, Row} from 'react-bootstrap';
-import {useParams} from 'react-router-dom';
-import {ContactDto} from 'src/types/dto/ContactDto';
-import {GroupContactsDto} from 'src/types/dto/GroupContactsDto';
-import {GroupContactsCard} from 'src/components/GroupContactsCard';
-import {Empty} from 'src/components/Empty';
-import {ContactCard} from 'src/components/ContactCard';
+import React, { memo } from "react";
+import { useSelector } from "react-redux";
+import { Col, Row, Spinner } from "react-bootstrap";
+import { useParams } from "react-router-dom";
+import {
+  selectGroupById,
+  selectGroupContacts,
+  selectGroupsLoading,
+} from "src/redux/selectors/groupSelectors";
+import { selectContactsLoading } from "src/redux/selectors/contactSelectors";
+import { GroupContactsCard } from "src/components/GroupContactsCard";
+import { Empty } from "src/components/Empty";
+import { ContactCard } from "src/components/ContactCard";
+import { ContactDto } from "src/types/dto/ContactDto";
 
-export const GroupPage = memo<CommonPageProps>(({
-  contactsState,
-  groupContactsState
-}) => {
-  const {groupId} = useParams<{ groupId: string }>();
-  const [contacts, setContacts] = useState<ContactDto[]>([]);
-  const [groupContacts, setGroupContacts] = useState<GroupContactsDto>();
+export const GroupPage = memo(() => {
+  const { groupId } = useParams<{ groupId: string }>();
 
-  useEffect(() => {
-    const findGroup = groupContactsState[0].find(({id}) => id === groupId);
-    setGroupContacts(findGroup);
-    setContacts(() => {
-      if (findGroup) {
-        return contactsState[0].filter(({id}) => findGroup.contactIds.includes(id))
-      }
-      return [];
-    });
-  }, [groupId]);
+  const groupContacts = useSelector(selectGroupById(groupId || ""));
+  const contacts = useSelector(selectGroupContacts(groupId || ""));
+  const groupsLoading = useSelector(selectGroupsLoading);
+  const contactsLoading = useSelector(selectContactsLoading);
+
+  const loading = groupsLoading || contactsLoading;
+
+  if (loading) {
+    return (
+      <Row xxl={1} className="text-center">
+        <Col>
+          <Spinner animation="border" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </Spinner>
+        </Col>
+      </Row>
+    );
+  }
 
   return (
     <Row className="g-4">
@@ -40,7 +48,7 @@ export const GroupPage = memo<CommonPageProps>(({
           </Col>
           <Col>
             <Row xxl={4} className="g-4">
-              {contacts.map((contact) => (
+              {contacts.map((contact: ContactDto) => (
                 <Col key={contact.id}>
                   <ContactCard contact={contact} withLink />
                 </Col>
@@ -48,7 +56,9 @@ export const GroupPage = memo<CommonPageProps>(({
             </Row>
           </Col>
         </>
-      ) : <Empty />}
+      ) : (
+        <Empty />
+      )}
     </Row>
   );
 });
