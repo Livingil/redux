@@ -1,4 +1,4 @@
-﻿import React, { memo } from "react";
+import React, { memo } from "react";
 import { Col, Row, Spinner } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import { GroupContactsCard } from "src/components/GroupContactsCard";

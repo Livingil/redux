@@ -1,9 +1,12 @@
-﻿import React, { memo } from "react";
-import { Card, ListGroup, Button } from "react-bootstrap";
+import React, { memo } from "react";
+import { Button, Card, ListGroup } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "src/redux/hooks";
 import { toggleFavorite } from "src/redux/slices/favoritesSlice";
 import { ContactDto } from "src/types/dto/ContactDto";
+
+const IN_FAVORITES_LABEL = "\u2605 \u0412 \u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u043c";
+const ADD_TO_FAVORITES_LABEL = "\u2606 \u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u0432 \u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435";
 
 interface ContactCardProps {
   contact: ContactDto;
@@ -46,7 +49,7 @@ export const ContactCard = memo<ContactCardProps>(
               onClick={handleToggleFavorite}
               className="w-100"
             >
-              {isFavorite ? "в… Р’ РёР·Р±СЂР°РЅРЅРѕРј" : "в† Р”РѕР±Р°РІРёС‚СЊ РІ РёР·Р±СЂР°РЅРЅРѕРµ"}
+              {isFavorite ? IN_FAVORITES_LABEL : ADD_TO_FAVORITES_LABEL}
             </Button>
           </div>
         </Card.Body>

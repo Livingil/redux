@@ -1,4 +1,4 @@
-﻿import React, { memo } from "react";
+import React, { memo } from "react";
 import { Col, Row, Spinner } from "react-bootstrap";
 import { GroupContactsCard } from "src/components/GroupContactsCard";
 import { useGetGroupsQuery } from "src/redux/api/directoryApi";

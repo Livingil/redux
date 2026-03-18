@@ -1,4 +1,4 @@
-﻿import React, { memo } from "react";
+import React, { memo } from "react";
 import { useAppSelector } from "src/redux/hooks";
 import { Col, Row, Spinner } from "react-bootstrap";
 import { ContactCard } from "src/components/ContactCard";
