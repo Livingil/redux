@@ -1,16 +1,19 @@
-import React, { memo } from 'react';
-import { useSelector } from 'react-redux';
-import { Col, Row, Spinner } from 'react-bootstrap';
-import { ContactCard } from 'src/components/ContactCard';
-import { selectFavoriteContacts } from 'src/redux/selectors/favoriteSelectors';
-import { selectContactsLoading } from 'src/redux/selectors/contactSelectors';
-import { ContactDto } from 'src/types/dto/ContactDto';
+﻿import React, { memo } from "react";
+import { useAppSelector } from "src/redux/hooks";
+import { Col, Row, Spinner } from "react-bootstrap";
+import { ContactCard } from "src/components/ContactCard";
+import { useGetContactsQuery } from "src/redux/api/directoryApi";
+import { ContactDto } from "src/types/dto/ContactDto";
 
 export const FavoritListPage = memo(() => {
-  const contacts = useSelector(selectFavoriteContacts);
-  const loading = useSelector(selectContactsLoading);
+  const { data: contacts = [], isLoading } = useGetContactsQuery();
+  const favoriteIds = useAppSelector((state) => state.favorites.ids);
 
-  if (loading) {
+  const favoriteContacts = contacts.filter((contact) =>
+    favoriteIds.includes(contact.id),
+  );
+
+  if (isLoading) {
     return (
       <Row xxl={1} className="text-center">
         <Col>
@@ -24,7 +27,7 @@ export const FavoritListPage = memo(() => {
 
   return (
     <Row xxl={4} className="g-4">
-      {contacts.map((contact: ContactDto) => (
+      {favoriteContacts.map((contact: ContactDto) => (
         <Col key={contact.id}>
           <ContactCard contact={contact} withLink />
         </Col>

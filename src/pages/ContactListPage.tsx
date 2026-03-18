@@ -1,13 +1,8 @@
-import React, { memo, useState } from "react";
-import { useSelector } from "react-redux";
+import React, { memo, useMemo, useState } from "react";
 import { Col, Row, Spinner } from "react-bootstrap";
 import { ContactCard } from "src/components/ContactCard";
 import { FilterForm, FilterFormValues } from "src/components/FilterForm";
-import {
-  selectFilteredContacts,
-  selectContactsLoading,
-} from "src/redux/selectors/contactSelectors";
-import { selectGroups } from "src/redux/selectors/groupSelectors";
+import { useGetContactsQuery, useGetGroupsQuery } from "src/redux/api/directoryApi";
 import { ContactDto } from "src/types/dto/ContactDto";
 
 export const ContactListPage = memo(() => {
@@ -15,17 +10,35 @@ export const ContactListPage = memo(() => {
     {},
   );
 
-  const contacts = useSelector(
-    selectFilteredContacts(filterValues.name, filterValues.groupId),
-  );
-  const groups = useSelector(selectGroups);
-  const loading = useSelector(selectContactsLoading);
+  const { data: contacts = [], isLoading: isContactsLoading } =
+    useGetContactsQuery();
+  const { data: groups = [], isLoading: isGroupsLoading } = useGetGroupsQuery();
+
+  const filteredContacts = useMemo(() => {
+    let filtered = contacts;
+
+    if (filterValues.name) {
+      const lowerName = filterValues.name.toLowerCase();
+      filtered = filtered.filter(({ name }) =>
+        name.toLowerCase().includes(lowerName),
+      );
+    }
+
+    if (filterValues.groupId) {
+      const group = groups.find(({ id }) => id === filterValues.groupId);
+      if (group) {
+        filtered = filtered.filter(({ id }) => group.contactIds.includes(id));
+      }
+    }
+
+    return filtered;
+  }, [contacts, groups, filterValues.name, filterValues.groupId]);
 
   const onSubmit = (fv: Partial<FilterFormValues>) => {
     setFilterValues(fv);
   };
 
-  if (loading) {
+  if (isContactsLoading || isGroupsLoading) {
     return (
       <Row xxl={1} className="text-center">
         <Col>
@@ -48,7 +61,7 @@ export const ContactListPage = memo(() => {
       </Col>
       <Col>
         <Row xxl={4} className="g-4">
-          {contacts.map((contact: ContactDto) => (
+          {filteredContacts.map((contact: ContactDto) => (
             <Col key={contact.id}>
               <ContactCard contact={contact} withLink />
             </Col>

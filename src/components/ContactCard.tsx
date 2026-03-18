@@ -1,10 +1,9 @@
-import React, { memo } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { ContactDto } from "src/types/dto/ContactDto";
+﻿import React, { memo } from "react";
 import { Card, ListGroup, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { selectIsFavorite } from "src/redux/selectors/favoriteSelectors";
-import { toggleFavorite } from "src/redux/actions/favoriteActions";
+import { useAppDispatch, useAppSelector } from "src/redux/hooks";
+import { toggleFavorite } from "src/redux/slices/favoritesSlice";
+import { ContactDto } from "src/types/dto/ContactDto";
 
 interface ContactCardProps {
   contact: ContactDto;
@@ -13,11 +12,13 @@ interface ContactCardProps {
 
 export const ContactCard = memo<ContactCardProps>(
   ({ contact: { photo, id, name, phone, birthday, address }, withLink }) => {
-    const dispatch = useDispatch();
-    const isFavorite = useSelector(selectIsFavorite(id));
+    const dispatch = useAppDispatch();
+    const isFavorite = useAppSelector((state) =>
+      state.favorites.ids.includes(id),
+    );
 
     const handleToggleFavorite = () => {
-      dispatch(toggleFavorite(id) as any);
+      dispatch(toggleFavorite(id));
     };
 
     return (
@@ -45,7 +46,7 @@ export const ContactCard = memo<ContactCardProps>(
               onClick={handleToggleFavorite}
               className="w-100"
             >
-              {isFavorite ? "★ В избранном" : "☆ Добавить в избранное"}
+              {isFavorite ? "в… Р’ РёР·Р±СЂР°РЅРЅРѕРј" : "в† Р”РѕР±Р°РІРёС‚СЊ РІ РёР·Р±СЂР°РЅРЅРѕРµ"}
             </Button>
           </div>
         </Card.Body>
