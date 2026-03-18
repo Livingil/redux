@@ -1,10 +1,12 @@
 import React, { memo } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { ContactDto } from "src/types/dto/ContactDto";
-import { Card, ListGroup, Button } from "react-bootstrap";
+import { Button, Card, ListGroup } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { selectIsFavorite } from "src/redux/selectors/favoriteSelectors";
-import { toggleFavorite } from "src/redux/actions/favoriteActions";
+import { useAppDispatch, useAppSelector } from "src/redux/hooks";
+import { toggleFavorite } from "src/redux/slices/favoritesSlice";
+import { ContactDto } from "src/types/dto/ContactDto";
+
+const IN_FAVORITES_LABEL = "\u2605 \u0412 \u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u043c";
+const ADD_TO_FAVORITES_LABEL = "\u2606 \u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u0432 \u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435";
 
 interface ContactCardProps {
   contact: ContactDto;
@@ -13,11 +15,13 @@ interface ContactCardProps {
 
 export const ContactCard = memo<ContactCardProps>(
   ({ contact: { photo, id, name, phone, birthday, address }, withLink }) => {
-    const dispatch = useDispatch();
-    const isFavorite = useSelector(selectIsFavorite(id));
+    const dispatch = useAppDispatch();
+    const isFavorite = useAppSelector((state) =>
+      state.favorites.ids.includes(id),
+    );
 
     const handleToggleFavorite = () => {
-      dispatch(toggleFavorite(id) as any);
+      dispatch(toggleFavorite(id));
     };
 
     return (
@@ -45,7 +49,7 @@ export const ContactCard = memo<ContactCardProps>(
               onClick={handleToggleFavorite}
               className="w-100"
             >
-              {isFavorite ? "★ В избранном" : "☆ Добавить в избранное"}
+              {isFavorite ? IN_FAVORITES_LABEL : ADD_TO_FAVORITES_LABEL}
             </Button>
           </div>
         </Card.Body>

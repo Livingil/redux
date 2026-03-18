@@ -1,29 +1,25 @@
 import React, { memo } from "react";
-import { useSelector } from "react-redux";
 import { Col, Row, Spinner } from "react-bootstrap";
 import { useParams } from "react-router-dom";
-import {
-  selectGroupById,
-  selectGroupContacts,
-  selectGroupsLoading,
-} from "src/redux/selectors/groupSelectors";
-import { selectContactsLoading } from "src/redux/selectors/contactSelectors";
 import { GroupContactsCard } from "src/components/GroupContactsCard";
 import { Empty } from "src/components/Empty";
 import { ContactCard } from "src/components/ContactCard";
+import { useGetContactsQuery, useGetGroupsQuery } from "src/redux/api/directoryApi";
 import { ContactDto } from "src/types/dto/ContactDto";
 
 export const GroupPage = memo(() => {
   const { groupId } = useParams<{ groupId: string }>();
 
-  const groupContacts = useSelector(selectGroupById(groupId || ""));
-  const contacts = useSelector(selectGroupContacts(groupId || ""));
-  const groupsLoading = useSelector(selectGroupsLoading);
-  const contactsLoading = useSelector(selectContactsLoading);
+  const { data: groups = [], isLoading: isGroupsLoading } = useGetGroupsQuery();
+  const { data: contacts = [], isLoading: isContactsLoading } =
+    useGetContactsQuery();
 
-  const loading = groupsLoading || contactsLoading;
+  const groupContacts = groups.find(({ id }) => id === groupId);
+  const groupedContacts = groupContacts
+    ? contacts.filter(({ id }) => groupContacts.contactIds.includes(id))
+    : [];
 
-  if (loading) {
+  if (isGroupsLoading || isContactsLoading) {
     return (
       <Row xxl={1} className="text-center">
         <Col>
@@ -48,7 +44,7 @@ export const GroupPage = memo(() => {
           </Col>
           <Col>
             <Row xxl={4} className="g-4">
-              {contacts.map((contact: ContactDto) => (
+              {groupedContacts.map((contact: ContactDto) => (
                 <Col key={contact.id}>
                   <ContactCard contact={contact} withLink />
                 </Col>

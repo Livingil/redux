@@ -1,18 +1,13 @@
 import React, { memo } from "react";
-import { useSelector } from "react-redux";
 import { Col, Row, Spinner } from "react-bootstrap";
 import { GroupContactsCard } from "src/components/GroupContactsCard";
-import {
-  selectGroups,
-  selectGroupsLoading,
-} from "src/redux/selectors/groupSelectors";
+import { useGetGroupsQuery } from "src/redux/api/directoryApi";
 import { GroupContactsDto } from "src/types/dto/GroupContactsDto";
 
 export const GroupListPage = memo(() => {
-  const groups = useSelector(selectGroups);
-  const loading = useSelector(selectGroupsLoading);
+  const { data: groups = [], isLoading } = useGetGroupsQuery();
 
-  if (loading) {
+  if (isLoading) {
     return (
       <Row xxl={1} className="text-center">
         <Col>
