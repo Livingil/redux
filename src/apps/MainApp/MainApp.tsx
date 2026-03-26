@@ -1,8 +1,6 @@
-import React from "react";
 import "./MainApp.scss";
 import { ThemeProvider } from "react-bootstrap";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Provider } from "react-redux";
 import { Layout } from "src/components/Layout";
 import {
   ContactListPage,
@@ -11,11 +9,11 @@ import {
   FavoritListPage,
   GroupListPage,
 } from "src/pages";
-import { store } from "src/redux/store";
+import { StoreProvider } from "src/stores/StoreProvider";
 
 export const MainApp = () => {
   return (
-    <Provider store={store}>
+    <StoreProvider>
       <ThemeProvider
         breakpoints={["xxxl", "xxl", "xl", "lg", "md", "sm", "xs", "xxs"]}
         minBreakpoint="xxs"
@@ -37,6 +35,6 @@ export const MainApp = () => {
           </Routes>
         </BrowserRouter>
       </ThemeProvider>
-    </Provider>
+    </StoreProvider>
   );
 };

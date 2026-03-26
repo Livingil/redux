@@ -1,34 +1,32 @@
-import React, { memo } from "react";
-import { Col, Row, Spinner } from "react-bootstrap";
+import { memo, useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row } from "react-bootstrap";
 import { useParams } from "react-router-dom";
-import { GroupContactsCard } from "src/components/GroupContactsCard";
-import { Empty } from "src/components/Empty";
 import { ContactCard } from "src/components/ContactCard";
-import { useGetContactsQuery, useGetGroupsQuery } from "src/redux/api/directoryApi";
+import { Empty } from "src/components/Empty";
+import { GroupContactsCard } from "src/components/GroupContactsCard";
+import { RequestState } from "src/components/RequestState";
+import { useDirectoryStore } from "src/stores/StoreProvider";
 import { ContactDto } from "src/types/dto/ContactDto";
 
-export const GroupPage = memo(() => {
+const GroupPageView = observer(() => {
   const { groupId } = useParams<{ groupId: string }>();
+  const directoryStore = useDirectoryStore();
 
-  const { data: groups = [], isLoading: isGroupsLoading } = useGetGroupsQuery();
-  const { data: contacts = [], isLoading: isContactsLoading } =
-    useGetContactsQuery();
+  useEffect(() => {
+    void directoryStore.loadDirectoryData();
+  }, [directoryStore]);
 
-  const groupContacts = groups.find(({ id }) => id === groupId);
+  const groupContacts = groupId ? directoryStore.getGroupById(groupId) : undefined;
   const groupedContacts = groupContacts
-    ? contacts.filter(({ id }) => groupContacts.contactIds.includes(id))
+    ? directoryStore.getContactsByIds(groupContacts.contactIds)
     : [];
 
-  if (isGroupsLoading || isContactsLoading) {
-    return (
-      <Row xxl={1} className="text-center">
-        <Col>
-          <Spinner animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </Spinner>
-        </Col>
-      </Row>
-    );
+  const isPending = directoryStore.isGroupsPending || directoryStore.isContactsPending;
+  const errorMessage = directoryStore.contactsError || directoryStore.groupsError;
+
+  if (isPending || errorMessage) {
+    return <RequestState isPending={isPending} errorMessage={errorMessage} />;
   }
 
   return (
@@ -58,3 +56,5 @@ export const GroupPage = memo(() => {
     </Row>
   );
 });
+
+export const GroupPage = memo(GroupPageView);

@@ -1,27 +1,30 @@
-import React, { memo } from "react";
-import { Col, Row, Spinner } from "react-bootstrap";
+import { memo, useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row } from "react-bootstrap";
 import { GroupContactsCard } from "src/components/GroupContactsCard";
-import { useGetGroupsQuery } from "src/redux/api/directoryApi";
+import { RequestState } from "src/components/RequestState";
+import { useDirectoryStore } from "src/stores/StoreProvider";
 import { GroupContactsDto } from "src/types/dto/GroupContactsDto";
 
-export const GroupListPage = memo(() => {
-  const { data: groups = [], isLoading } = useGetGroupsQuery();
+const GroupListPageView = observer(() => {
+  const directoryStore = useDirectoryStore();
 
-  if (isLoading) {
+  useEffect(() => {
+    void directoryStore.loadGroups();
+  }, [directoryStore]);
+
+  if (directoryStore.isGroupsPending || directoryStore.groupsError) {
     return (
-      <Row xxl={1} className="text-center">
-        <Col>
-          <Spinner animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </Spinner>
-        </Col>
-      </Row>
+      <RequestState
+        isPending={directoryStore.isGroupsPending}
+        errorMessage={directoryStore.groupsError}
+      />
     );
   }
 
   return (
     <Row xxl={4}>
-      {groups.map((groupContacts: GroupContactsDto) => (
+      {directoryStore.groups.map((groupContacts: GroupContactsDto) => (
         <Col key={groupContacts.id}>
           <GroupContactsCard groupContacts={groupContacts} withLink />
         </Col>
@@ -29,3 +32,5 @@ export const GroupListPage = memo(() => {
     </Row>
   );
 });
+
+export const GroupListPage = memo(GroupListPageView);

@@ -48,9 +48,9 @@
     ]
   },
   "dependencies": {
-    "@reduxjs/toolkit": "^2.11.2",
     "baseline-browser-mapping": "^2.10.8",
     "caniuse-lite": "^1.0.30001780",
-    "react-redux": "^9.2.0"
+    "mobx": "^6.15.0",
+    "mobx-react-lite": "^4.1.1"
   }
 }

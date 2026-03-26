@@ -1,25 +1,28 @@
-import React, { FC } from "react";
-import { Col, Row, Spinner } from "react-bootstrap";
+import { useEffect, type FC } from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import { ContactCard } from "src/components/ContactCard";
 import { Empty } from "src/components/Empty";
-import { useGetContactsQuery } from "src/redux/api/directoryApi";
+import { RequestState } from "src/components/RequestState";
+import { useDirectoryStore } from "src/stores/StoreProvider";
 
-export const ContactPage: FC = () => {
+export const ContactPage: FC = observer(() => {
   const { contactId } = useParams<{ contactId: string }>();
-  const { data: contacts = [], isLoading } = useGetContactsQuery();
+  const directoryStore = useDirectoryStore();
 
-  const contact = contacts.find(({ id }) => id === contactId);
+  useEffect(() => {
+    void directoryStore.loadContacts();
+  }, [directoryStore]);
 
-  if (isLoading) {
+  const contact = contactId ? directoryStore.getContactById(contactId) : undefined;
+
+  if (directoryStore.isContactsPending || directoryStore.contactsError) {
     return (
-      <Row xxl={1} className="text-center">
-        <Col>
-          <Spinner animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </Spinner>
-        </Col>
-      </Row>
+      <RequestState
+        isPending={directoryStore.isContactsPending}
+        errorMessage={directoryStore.contactsError}
+      />
     );
   }
 
@@ -28,4 +31,4 @@ export const ContactPage: FC = () => {
       <Col className="mx-auto">{contact ? <ContactCard contact={contact} /> : <Empty />}</Col>
     </Row>
   );
-};
+});

@@ -1,27 +1,29 @@
-import React, { memo } from "react";
-import { useAppSelector } from "src/redux/hooks";
-import { Col, Row, Spinner } from "react-bootstrap";
+import { memo, useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row } from "react-bootstrap";
 import { ContactCard } from "src/components/ContactCard";
-import { useGetContactsQuery } from "src/redux/api/directoryApi";
+import { RequestState } from "src/components/RequestState";
+import { useDirectoryStore, useFavoritesStore } from "src/stores/StoreProvider";
 import { ContactDto } from "src/types/dto/ContactDto";
 
-export const FavoritListPage = memo(() => {
-  const { data: contacts = [], isLoading } = useGetContactsQuery();
-  const favoriteIds = useAppSelector((state) => state.favorites.ids);
+const FavoritListPageView = observer(() => {
+  const directoryStore = useDirectoryStore();
+  const favoritesStore = useFavoritesStore();
 
-  const favoriteContacts = contacts.filter((contact) =>
-    favoriteIds.includes(contact.id),
+  useEffect(() => {
+    void directoryStore.loadContacts();
+  }, [directoryStore]);
+
+  const favoriteContacts = directoryStore.contacts.filter((contact) =>
+    favoritesStore.isFavorite(contact.id),
   );
 
-  if (isLoading) {
+  if (directoryStore.isContactsPending || directoryStore.contactsError) {
     return (
-      <Row xxl={1} className="text-center">
-        <Col>
-          <Spinner animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </Spinner>
-        </Col>
-      </Row>
+      <RequestState
+        isPending={directoryStore.isContactsPending}
+        errorMessage={directoryStore.contactsError}
+      />
     );
   }
 
@@ -35,3 +37,5 @@ export const FavoritListPage = memo(() => {
     </Row>
   );
 });
+
+export const FavoritListPage = memo(FavoritListPageView);

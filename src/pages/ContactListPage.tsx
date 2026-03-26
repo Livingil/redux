@@ -1,27 +1,29 @@
-import React, { memo, useMemo, useState } from "react";
-import { Col, Row, Spinner } from "react-bootstrap";
+import { memo, useEffect, useMemo, useState } from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row } from "react-bootstrap";
 import { ContactCard } from "src/components/ContactCard";
 import { FilterForm, FilterFormValues } from "src/components/FilterForm";
-import { useGetContactsQuery, useGetGroupsQuery } from "src/redux/api/directoryApi";
+import { RequestState } from "src/components/RequestState";
+import { useDirectoryStore } from "src/stores/StoreProvider";
 import { ContactDto } from "src/types/dto/ContactDto";
 
-export const ContactListPage = memo(() => {
-  const [filterValues, setFilterValues] = useState<Partial<FilterFormValues>>(
-    {},
-  );
+const ContactListPageView = observer(() => {
+  const directoryStore = useDirectoryStore();
+  const [filterValues, setFilterValues] = useState<Partial<FilterFormValues>>({});
 
-  const { data: contacts = [], isLoading: isContactsLoading } =
-    useGetContactsQuery();
-  const { data: groups = [], isLoading: isGroupsLoading } = useGetGroupsQuery();
+  useEffect(() => {
+    void directoryStore.loadDirectoryData();
+  }, [directoryStore]);
+
+  const contacts = directoryStore.contacts;
+  const groups = directoryStore.groups;
 
   const filteredContacts = useMemo(() => {
     let filtered = contacts;
 
     if (filterValues.name) {
       const lowerName = filterValues.name.toLowerCase();
-      filtered = filtered.filter(({ name }) =>
-        name.toLowerCase().includes(lowerName),
-      );
+      filtered = filtered.filter(({ name }) => name.toLowerCase().includes(lowerName));
     }
 
     if (filterValues.groupId) {
@@ -38,16 +40,11 @@ export const ContactListPage = memo(() => {
     setFilterValues(fv);
   };
 
-  if (isContactsLoading || isGroupsLoading) {
-    return (
-      <Row xxl={1} className="text-center">
-        <Col>
-          <Spinner animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </Spinner>
-        </Col>
-      </Row>
-    );
+  const isPending = directoryStore.isContactsPending || directoryStore.isGroupsPending;
+  const errorMessage = directoryStore.contactsError || directoryStore.groupsError;
+
+  if (isPending || errorMessage) {
+    return <RequestState isPending={isPending} errorMessage={errorMessage} />;
   }
 
   return (
@@ -71,3 +68,5 @@ export const ContactListPage = memo(() => {
     </Row>
   );
 });
+
+export const ContactListPage = memo(ContactListPageView);
