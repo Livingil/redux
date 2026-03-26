@@ -1,31 +1,33 @@
-import React, {memo, useEffect, useState} from 'react';
-import {CommonPageProps} from './types';
-import {Col, Row} from 'react-bootstrap';
-import {useParams} from 'react-router-dom';
-import {ContactDto} from 'src/types/dto/ContactDto';
-import {GroupContactsDto} from 'src/types/dto/GroupContactsDto';
-import {GroupContactsCard} from 'src/components/GroupContactsCard';
-import {Empty} from 'src/components/Empty';
-import {ContactCard} from 'src/components/ContactCard';
+import { memo, useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import { Col, Row } from "react-bootstrap";
+import { useParams } from "react-router-dom";
+import { ContactCard } from "src/components/ContactCard";
+import { Empty } from "src/components/Empty";
+import { GroupContactsCard } from "src/components/GroupContactsCard";
+import { RequestState } from "src/components/RequestState";
+import { useDirectoryStore } from "src/stores/StoreProvider";
+import { ContactDto } from "src/types/dto/ContactDto";
 
-export const GroupPage = memo<CommonPageProps>(({
-  contactsState,
-  groupContactsState
-}) => {
-  const {groupId} = useParams<{ groupId: string }>();
-  const [contacts, setContacts] = useState<ContactDto[]>([]);
-  const [groupContacts, setGroupContacts] = useState<GroupContactsDto>();
+const GroupPageView = observer(() => {
+  const { groupId } = useParams<{ groupId: string }>();
+  const directoryStore = useDirectoryStore();
 
   useEffect(() => {
-    const findGroup = groupContactsState[0].find(({id}) => id === groupId);
-    setGroupContacts(findGroup);
-    setContacts(() => {
-      if (findGroup) {
-        return contactsState[0].filter(({id}) => findGroup.contactIds.includes(id))
-      }
-      return [];
-    });
-  }, [groupId]);
+    void directoryStore.loadDirectoryData();
+  }, [directoryStore]);
+
+  const groupContacts = groupId ? directoryStore.getGroupById(groupId) : undefined;
+  const groupedContacts = groupContacts
+    ? directoryStore.getContactsByIds(groupContacts.contactIds)
+    : [];
+
+  const isPending = directoryStore.isGroupsPending || directoryStore.isContactsPending;
+  const errorMessage = directoryStore.contactsError || directoryStore.groupsError;
+
+  if (isPending || errorMessage) {
+    return <RequestState isPending={isPending} errorMessage={errorMessage} />;
+  }
 
   return (
     <Row className="g-4">
@@ -40,7 +42,7 @@ export const GroupPage = memo<CommonPageProps>(({
           </Col>
           <Col>
             <Row xxl={4} className="g-4">
-              {contacts.map((contact) => (
+              {groupedContacts.map((contact: ContactDto) => (
                 <Col key={contact.id}>
                   <ContactCard contact={contact} withLink />
                 </Col>
@@ -48,7 +50,11 @@ export const GroupPage = memo<CommonPageProps>(({
             </Row>
           </Col>
         </>
-      ) : <Empty />}
+      ) : (
+        <Empty />
+      )}
     </Row>
   );
 });
+
+export const GroupPage = memo(GroupPageView);
